@@ -1,7 +1,8 @@
 import { Page } from "@/components/Page";
 import { CONSENT_VERSION } from "@/lib/account";
+import { getL, pageTitle } from "@/lib/lang";
 
-export const metadata = { title: "นโยบายข้อมูลส่วนตัว · starTUp" };
+export const generateMetadata = pageTitle("นโยบายข้อมูลส่วนตัว");
 
 const SECTIONS = [
   ["เก็บอะไร", "อีเมลมหาวิทยาลัย ชื่อ และคณะ ที่ได้จากระบบของ มธ. ตอนเข้าใช้ครั้งแรก รวมถึง คำแนะนำตัว ทักษะ ลิงก์ผลงาน ช่องทางติดต่อที่คุณกรอกเอง ประกาศ ใบสมัคร ข้อตกลงการยืม รูปสภาพของ และวันเวลาที่คุณให้ความยินยอม"],
@@ -11,17 +12,18 @@ const SECTIONS = [
   ["ลบข้อมูล", "ส่งคำขอลบบัญชีได้จากหน้าโปรไฟล์ หากยังมีการยืมหรือค่าปรับค้าง ต้องจัดการให้เสร็จก่อน"],
 ];
 
-export default function Privacy() {
+export default async function Privacy() {
+  const { t } = await getL();
   return (
-    <Page title="นโยบายข้อมูลส่วนตัว">
+    <Page title={t("นโยบายข้อมูลส่วนตัว")}>
       <div className="flex flex-col gap-6">
         {SECTIONS.map(([title, text]) => (
           <section key={title}>
-            <h2 className="font-display text-xl md:text-2xl">{title}</h2>
-            <p>{text}</p>
+            <h2 className="font-display text-xl md:text-2xl">{t(title)}</h2>
+            <p>{t(text)}</p>
           </section>
         ))}
-        <p className="text-base text-soft">ฉบับร่างสำหรับทดลองใช้ รุ่น {CONSENT_VERSION}</p>
+        <p className="text-base text-soft">{t("ฉบับร่างสำหรับทดลองใช้ รุ่น {0}", CONSENT_VERSION)}</p>
       </div>
     </Page>
   );

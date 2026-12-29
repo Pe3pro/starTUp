@@ -31,7 +31,7 @@ export async function addOpening(projectId: string, _: FormState, form: FormData
   const { error } = await supabase.from("openings").insert({ project_id: projectId, role, headcount, details: field(form, "details") });
   if (error) return { error: explain(error) };
   revalidatePath(`/projects/${projectId}`);
-  return { ok: `เพิ่มตำแหน่ง${role}แล้ว` };
+  return { ok: "เพิ่มตำแหน่งแล้ว" };
 }
 
 export async function createJob(_: FormState, form: FormData): Promise<FormState> {
