@@ -4,14 +4,11 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
-// หน้าชั่วคราว: จะถูกแทนด้วยหน้าจริงในขั้นที่ 4–6
+// หน้าชั่วคราว: จะถูกแทนด้วยหน้าจริงในขั้นที่ 5–6
 const TITLES: Record<string, string> = {
-  signup: "สมัครสมาชิก",
-  login: "เข้าสู่ระบบ",
   projects: "โปรเจกต์",
   jobs: "งาน",
   borrow: "ยืมของ",
-  privacy: "นโยบายข้อมูลส่วนตัว",
 };
 
 export const dynamicParams = false;
