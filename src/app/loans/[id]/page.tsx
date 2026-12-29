@@ -10,7 +10,7 @@ import { Page } from "@/components/Page";
 import { PhotoInput } from "@/components/PhotoInput";
 import { addLoanPhoto, confirmReturn, loanStep } from "@/lib/actions/loans";
 import { requireStudent } from "@/lib/auth";
-import { baht, dateTime, day, daysBetween, isUuid, today } from "@/lib/format";
+import { baht, dateTime, day, daysBetween, isUuid, thaiDate, today } from "@/lib/format";
 import { daysLate, loanNote, loanSteps } from "@/lib/loans";
 import { photoUrls } from "@/lib/photos";
 
@@ -49,7 +49,7 @@ export default async function Loan({ params }: { params: Promise<{ id: string }>
     <Page title={l.item_name}>
       <p className={`rounded-2xl px-4 py-3 font-semibold ${late || l.status === "owing" ? "bg-pink/40" : "bg-mint"}`}>
         {loanNote(l, user.id)}
-        {late > 0 && l.late_fee > 0 && ` ค่าปรับถึงวันนี้ ${baht(lateDue)}`}
+        {late > 0 && l.late_fee > 0 && ` ค่าปรับถึง${l.return_marked_at ? "วันที่แจ้งคืน" : "วันนี้"} ${baht(lateDue)}`}
       </p>
       {l.status !== "cancelled" && <div className="mt-6"><LoanSteps steps={loanSteps(l)} /></div>}
 
@@ -132,7 +132,7 @@ export default async function Loan({ params }: { params: Promise<{ id: string }>
           <section className="rounded-3xl bg-ice/55 p-5">
             <h2 className={`mb-4 ${H2}`}>ได้ของคืนแล้ว</h2>
             <ActionForm action={confirmReturn.bind(null, id)} submit="ยืนยันว่าได้ของคืน" ask="ยืนยันการคืน? ระบบจะคิดค่าปรับให้ และแก้ทีหลังไม่ได้" className="group flex flex-col gap-5">
-              <Field label="ได้ของคืนวันไหน" name="returned_on" type="date" required max={today()} defaultValue={l.return_marked_at ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date(l.return_marked_at)) : today()} hint={l.late_fee ? `ถ้าหลัง ${day(l.ends_on)} จะคิดค่าปรับวันละ ${baht(l.late_fee)}` : undefined} />
+              <Field label="ได้ของคืนวันไหน" name="returned_on" type="date" required max={today()} defaultValue={l.return_marked_at ? thaiDate(new Date(l.return_marked_at)) : today()} hint={l.late_fee ? `ถ้าหลัง ${day(l.ends_on)} จะคิดค่าปรับวันละ ${baht(l.late_fee)}` : undefined} />
               <Check name="damaged">ของเสียหาย ต้องซ่อม</Check>
               <div className="hidden flex-col gap-5 group-has-[[name=damaged]:checked]:flex">
                 <Field label="ค่าซ่อมจริง (บาท)" name="damage" type="number" inputMode="numeric" min={1} max={l.item_value} hint={`ไม่เกิน ${baht(l.item_value)}`} />

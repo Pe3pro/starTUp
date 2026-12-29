@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { FormState } from "@/lib/account";
+import { shrinkPhotos } from "@/lib/shrink";
 import { Message } from "./form";
 
 type Props = {
@@ -16,7 +17,14 @@ type Props = {
 
 /** ฟอร์มที่ไม่ล้างสิ่งที่กรอกไว้เมื่อส่งไม่ผ่าน */
 export function ActionForm({ action, submit, submitClass = "bg-navy text-white", ask, className = "flex flex-col gap-5", children }: Props) {
-  const [state, run, pending] = useActionState(action, {});
+  const [state, run, pending] = useActionState(async (previous: FormState, data: FormData): Promise<FormState> => {
+    try {
+      await shrinkPhotos(data);
+    } catch {
+      return { error: "เปิดรูปนี้ไม่ได้ เลือกรูป JPG, PNG หรือ WebP" };
+    }
+    return action(previous, data);
+  }, {});
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.ok) form.current?.reset();

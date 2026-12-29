@@ -1,5 +1,5 @@
 import type { Step } from "@/components/LoanSteps";
-import { day, daysBetween, today } from "./format";
+import { day, daysBetween, thaiDate, today } from "./format";
 
 export type LoanState = {
   borrower_id: string;
@@ -9,7 +9,9 @@ export type LoanState = {
   return_marked_at: string | null;
 };
 
-export const daysLate = (loan: LoanState) => (loan.status === "active" ? Math.max(daysBetween(loan.ends_on, today()), 0) : 0);
+/** หยุดนับเมื่อคนยืมแจ้งว่าคืนแล้ว ไม่ให้ยอดเพิ่มระหว่างรอเจ้าของกดยืนยัน */
+export const daysLate = (loan: LoanState) =>
+  loan.status === "active" ? Math.max(daysBetween(loan.ends_on, loan.return_marked_at ? thaiDate(new Date(loan.return_marked_at)) : today()), 0) : 0;
 
 /** บอกสถานะ และใครต้องทำอะไรต่อ จากมุมของคนที่ดูอยู่ */
 export function loanNote(loan: LoanState, me: string) {

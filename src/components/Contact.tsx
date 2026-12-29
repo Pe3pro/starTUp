@@ -7,7 +7,7 @@ export function Contact({ contact }: { contact?: ContactRow }) {
   return (
     <div className="rounded-2xl bg-mint/40 p-4 leading-normal [overflow-wrap:anywhere]">
       <p className="font-semibold">ช่องทางติดต่อ</p>
-      {rows.length ? rows.map(([k, v]) => <p key={k}>{k}: {k === "โทร" ? <a href={`tel:${v.replace(/[^\d+]/g, "")}`} className="underline underline-offset-4">{v}</a> : v}</p>) : <p>อีกฝ่ายยังไม่ได้ใส่ช่องทางติดต่อในโปรไฟล์</p>}
+      {rows.length ? rows.map(([k, v]) => <p key={k}>{k}: {k === "โทร" ? <a href={`tel:${v.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{v}</a> : v}</p>) : <p>อีกฝ่ายยังไม่ได้ใส่ช่องทางติดต่อในโปรไฟล์</p>}
     </div>
   );
 }

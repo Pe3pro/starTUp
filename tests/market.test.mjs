@@ -176,6 +176,30 @@ test("คืนช้า 2 วัน วันละ 50 ปรับ 100 แล�
   await newRequest(ben);
 });
 
+test("ค้างค่าปรับอยู่ เปิดประกาศเก่าที่ปิดไปแล้วอีกครั้งไม่ได้", async () => {
+  const old = await newRequest(ben);
+  const setRequest = (status) => ben.db.from("gear_requests").update({ status }).eq("id", old.id).select().single();
+  ok(await setRequest("closed"));
+  const loan = await activeLoan(ben, ann, 1);
+  await photo(ben, loan);
+  ok(await step(ann, "confirm_return", loan, { p_returned_on: today, p_damage: 0, p_note: "" }));
+  fails(await setRequest("open"), "penalty_outstanding");
+  ok(await step(ann, "confirm_penalty_paid", loan));
+  ok(await setRequest("open"));
+});
+
+test("ของที่ยังไม่ได้คืนตกลงให้คนอื่นยืมตั้งแต่วันนี้ไม่ได้", async () => {
+  const late = await activeLoan(ben, ann, 2);
+  const { item_id } = ok(await ann.db.from("loans").select("item_id").eq("id", late).single());
+  const offer = await offerOn(ann, await newRequest(owner, { starts_on: today, ends_on: inDays(1) }), { id: item_id });
+  const next = ok(await owner.db.rpc("choose_offer", { p_offer: offer.id }));
+  fails(await step(ann, "confirm_loan", next), "double_booked");
+  await photo(ben, late);
+  ok(await step(ann, "confirm_return", late, { p_returned_on: today, p_damage: 0, p_note: "" }));
+  ok(await step(ann, "confirm_loan", next));
+  ok(await step(ann, "confirm_penalty_paid", late));
+});
+
 test("ค่าปรับรวมไม่เกินมูลค่าของ และของพังต้องบอกรายละเอียด", async () => {
   const loan = await activeLoan(cat, ann, 3);
   await photo(ann, loan);

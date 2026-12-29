@@ -1,5 +1,6 @@
-/** วันที่วันนี้ในเวลาไทย แบบ YYYY-MM-DD */
-export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
+/** วันที่ในเวลาไทย แบบ YYYY-MM-DD */
+export const thaiDate = (at: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(at);
+export const today = () => thaiDate(new Date());
 
 export const baht = (n: number) => `${n.toLocaleString("th-TH")} บาท`;
 
