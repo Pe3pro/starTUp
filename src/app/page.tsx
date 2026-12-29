@@ -47,7 +47,7 @@ export default function Home() {
               </h1>
               <p className="max-w-[26em] text-lg md:text-xl">หานักแสดง หาช่างภาพ หรือยืมกล้องสักตัว เพื่อนใน มธ. เห็นประกาศแล้วตอบได้ทันที</p>
               <div className="flex flex-wrap gap-3">
-                <Link href="/signup" className={`${BUTTON} bg-tangerine text-ink`}>โพสต์ประกาศ</Link>
+                <Link href="/login" className={`${BUTTON} bg-tangerine text-ink`}>โพสต์ประกาศ</Link>
                 <Link href="/projects" className={`${BUTTON} ring-2 ring-white ring-inset`}>ดูประกาศทั้งหมด</Link>
               </div>
             </div>
@@ -78,7 +78,7 @@ export default function Home() {
                 <strong className="font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-snug">{o.role}</strong>
                 <span>{o.detail}</span>
                 <span className="font-semibold">{o.amount}</span>
-                <Link href="/signup" className="inline-flex min-h-12 items-center justify-self-start bg-forest px-6 font-semibold text-white min-[480px]:max-md:col-start-2 min-[480px]:max-md:row-span-3 min-[480px]:max-md:row-start-1">{o.cta}</Link>
+                <Link href="/login" className="inline-flex min-h-12 items-center justify-self-start bg-forest px-6 font-semibold text-white min-[480px]:max-md:col-start-2 min-[480px]:max-md:row-span-3 min-[480px]:max-md:row-start-1">{o.cta}</Link>
               </li>
             ))}
           </ul>
