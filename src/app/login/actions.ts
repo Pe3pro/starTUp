@@ -22,8 +22,8 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
   const fail = (error: string): FormState => ({ error, values });
 
   const studentId = parseStudentId(input);
-  if (!studentId) return fail("ใส่รหัสนักศึกษา 10 หลัก");
-  if (!password) return fail("ใส่รหัสผ่าน");
+  if (!studentId) return fail(`ช่อง "รหัสนักศึกษา" ต้องเป็นตัวเลข 10 หลัก เช่น 6612345678 ใส่ชื่ออีเมลแทนไม่ได้`);
+  if (!password) return fail("ยังไม่ได้ใส่รหัสผ่าน มธ.");
 
   const admin = createAdminClient();
   if (!admin) {
