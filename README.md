@@ -68,7 +68,7 @@ npm test
    ```
 
    ```bash
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 2. Authentication > Sign In / Providers: ปิด **Allow new users to sign up** (เว็บสร้างบัญชีเองหลัง TU API ยืนยันแล้ว)
