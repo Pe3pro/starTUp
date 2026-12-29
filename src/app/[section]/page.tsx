@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -6,10 +7,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 
 // หน้าชั่วคราว: จะถูกแทนด้วยหน้าจริงในขั้นที่ 5–6
 const TITLES: Record<string, string> = {
-  projects: "โปรเจกต์",
-  jobs: "งาน",
+  projects: "หาทีม",
+  jobs: "หางาน",
   borrow: "ยืมของ",
 };
+
+const ART: Record<string, string> = { projects: "team", jobs: "jobs", borrow: "borrow" };
 
 export const dynamicParams = false;
 export const generateStaticParams = () => Object.keys(TITLES).map((section) => ({ section }));
@@ -26,10 +29,11 @@ export default async function ComingSoon({ params }: { params: Promise<{ section
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-xl flex-1 px-5 py-20">
-        <h1 className="font-display text-4xl leading-snug">{title}</h1>
-        <p className="mt-3">หน้านี้กำลังพัฒนา ยังใช้งานไม่ได้</p>
-        <Link href="/" className="mt-6 inline-flex min-h-12 items-center bg-forest px-6 font-semibold text-white">กลับหน้าแรก</Link>
+      <main className="grid flex-1 place-content-center justify-items-center bg-ice px-5 pt-6 pb-14 text-center">
+        <Image src={`/illustrations/${ART[section]}.svg`} width={640} height={300} alt="" className="h-auto w-full max-w-sm" />
+        <h1 className="mt-6 font-display text-4xl leading-snug">{title}</h1>
+        <p className="mt-2">หน้านี้กำลังพัฒนา ยังใช้งานไม่ได้</p>
+        <Link href="/" className="btn mt-6 bg-navy text-white">กลับหน้าแรก</Link>
       </main>
       <SiteFooter />
     </>

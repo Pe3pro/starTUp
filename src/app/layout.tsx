@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Anuphan, Bai_Jamjuree } from "next/font/google";
+import { Anuphan, Mitr } from "next/font/google";
 import "./globals.css";
 
 const anuphan = Anuphan({ subsets: ["thai", "latin"], variable: "--font-anuphan" });
-const jamjuree = Bai_Jamjuree({ subsets: ["thai", "latin"], weight: "700", variable: "--font-jamjuree" });
+const heading = Mitr({ subsets: ["thai", "latin"], weight: ["500", "600"], variable: "--font-heading" });
 
 export const metadata: Metadata = {
   title: "starTUp",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={`${anuphan.variable} ${jamjuree.variable}`}>
+    <html lang="th" className={`${anuphan.variable} ${heading.variable}`}>
       <body className="flex min-h-dvh flex-col overflow-x-clip text-lg leading-relaxed antialiased">{children}</body>
     </html>
   );

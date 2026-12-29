@@ -17,11 +17,11 @@ export default function Privacy() {
       <div className="flex flex-col gap-6">
         {SECTIONS.map(([title, text]) => (
           <section key={title}>
-            <h2 className="font-display text-2xl">{title}</h2>
+            <h2 className="font-display text-xl md:text-2xl">{title}</h2>
             <p>{text}</p>
           </section>
         ))}
-        <p className="text-[15px]">ฉบับร่างสำหรับทดลองใช้ รุ่น {CONSENT_VERSION}</p>
+        <p className="text-base text-soft">ฉบับร่างสำหรับทดลองใช้ รุ่น {CONSENT_VERSION}</p>
       </div>
     </Page>
   );
