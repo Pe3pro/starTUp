@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th" className={`${anuphan.variable} ${jamjuree.variable}`}>
-      <body className="overflow-x-clip text-lg leading-relaxed antialiased">{children}</body>
+      <body className="flex min-h-dvh flex-col overflow-x-clip text-lg leading-relaxed antialiased">{children}</body>
     </html>
   );
 }
