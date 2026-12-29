@@ -3,7 +3,7 @@ import { Logo } from "./Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-4 bg-tangerine px-5 py-7 text-ink md:px-14">
+    <footer className="flex flex-wrap items-center justify-between gap-4 gutter bg-tangerine py-7 text-ink">
       <Logo accent="text-white" tu="text-ink" />
       <div className="flex flex-wrap items-center gap-x-6 font-semibold">
         <span>สมัครด้วยอีเมลมหาวิทยาลัย มธ. เท่านั้น</span>

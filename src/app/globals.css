@@ -13,6 +13,14 @@
   --font-display: var(--font-jamjuree), "Noto Sans Thai", sans-serif;
 }
 
+/* ระยะขอบซ้ายขวาของแถบเต็มจอ จอกว้างเกิน 90rem เนื้อหาจะหยุดขยายและอยู่กลางจอ */
+@utility gutter {
+  padding-inline: 1.25rem;
+  @variant md {
+    padding-inline: max(3.5rem, 50% - 41.5rem);
+  }
+}
+
 :root { color-scheme: light; }
 body { background: #fff; color: var(--color-ink); }
 :focus-visible { outline: 3px solid var(--color-tangerine); outline-offset: 2px; }

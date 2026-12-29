@@ -26,7 +26,7 @@ export default async function ComingSoon({ params }: { params: Promise<{ section
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-xl px-5 py-20">
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 py-20">
         <h1 className="font-display text-4xl leading-snug">{title}</h1>
         <p className="mt-3">หน้านี้กำลังพัฒนา ยังใช้งานไม่ได้</p>
         <Link href="/" className="mt-6 inline-flex min-h-12 items-center bg-forest px-6 font-semibold text-white">กลับหน้าแรก</Link>
