@@ -91,4 +91,6 @@ insert into private.admins select id from auth.users where email = 'someone@dome
 
 - [x] Landing page (แบบ B)
 - [x] เข้าสู่ระบบด้วยบัญชี มธ. โปรไฟล์ คำขอลบบัญชี
-- [ ] โปรเจกต์และงาน — หน้า `/projects` `/jobs` `/borrow` ยังเป็นหน้าชั่วคราว
+- [x] หาทีม หางาน และยืมของ (ต้องรัน migration ล่าสุดก่อนใช้)
+- [ ] แจ้งเตือน รายงานโพสต์ ฟีดแบค และหน้าแอดมิน
+- [ ] ข้อมูลตัวอย่าง บัญชีเดโม และ deploy

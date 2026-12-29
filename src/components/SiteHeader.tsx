@@ -14,7 +14,9 @@ export async function SiteHeader() {
         <TopNav />
         {student ? (
           <>
-            <Link href="/me" className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-base font-semibold text-white">โปรไฟล์</Link>
+            <Link href="/my" className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-base font-semibold whitespace-nowrap text-white">รายการของฉัน</Link>
+            {/* มือถือ: โปรไฟล์อยู่ในเมนูล่าง */}
+            <Link href="/me" className="hidden min-h-11 items-center rounded-full px-4 font-medium hover:bg-ice md:inline-flex">โปรไฟล์</Link>
             {/* มือถือ: ปุ่มออกจากระบบอยู่ท้ายหน้าโปรไฟล์ */}
             <form action={logout} className="hidden md:block">
               <button type="submit" className="min-h-11 cursor-pointer rounded-full px-4 font-medium whitespace-nowrap hover:bg-ice">ออกจากระบบ</button>

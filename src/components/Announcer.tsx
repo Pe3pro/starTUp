@@ -6,10 +6,10 @@ import { useState } from "react";
 
 // ประกาศตัวอย่างสำหรับหน้าแรกเท่านั้น
 const NEEDS = [
-  { name: "นักแสดง", from: "หนังสั้น JC", says: "ขาดนักแสดง", amount: "2 คน", detail: "แนบลิงก์ผลงาน", cta: "ประกาศหานักแสดง" },
-  { name: "ช่างภาพ", from: "หนังสั้น JC", says: "ขาดช่างภาพ", amount: "1 คน", detail: "แนบลิงก์ผลงาน", cta: "ประกาศหาช่างภาพ" },
-  { name: "กล้อง", from: "หนังสั้น JC", says: "ขอยืมกล้อง", amount: "1 ตัว", detail: "งบยืม 300 บาท", cta: "ประกาศยืมกล้อง" },
-  { name: "ชุด", from: "ละครเวที", says: "ขอยืมชุดไทย", amount: "3 ชุด", detail: "งบยืม 200 บาท", cta: "ประกาศยืมชุด" },
+  { name: "นักแสดง", from: "หนังสั้น JC", says: "ขาดนักแสดง", amount: "2 คน", detail: "แนบลิงก์ผลงาน", cta: "ประกาศหานักแสดง", href: "/jobs/new" },
+  { name: "ช่างภาพ", from: "หนังสั้น JC", says: "ขาดช่างภาพ", amount: "1 คน", detail: "แนบลิงก์ผลงาน", cta: "ประกาศหาช่างภาพ", href: "/jobs/new" },
+  { name: "กล้อง", from: "หนังสั้น JC", says: "ขอยืมกล้อง", amount: "1 ตัว", detail: "งบยืม 300 บาท", cta: "ประกาศยืมกล้อง", href: "/borrow/new" },
+  { name: "ชุด", from: "ละครเวที", says: "ขอยืมชุดไทย", amount: "3 ชุด", detail: "งบยืม 200 บาท", cta: "ประกาศยืมชุด", href: "/borrow/new" },
 ];
 
 /** เลือกว่าขาดอะไร แล้วโทรโข่งประกาศให้ดูเป็นตัวอย่าง
@@ -53,7 +53,7 @@ export function Announcer({ children }: { children: React.ReactNode }) {
             </div>
           </fieldset>
           <div className="mt-4 flex flex-col gap-1">
-            <Link href="/login" className="btn bg-navy text-white">{need.cta}</Link>
+            <Link href={need.href} className="btn bg-navy text-white">{need.cta}</Link>
             <Link href="/projects" className="btn underline underline-offset-4">ดูประกาศทั้งหมด</Link>
           </div>
         </div>
