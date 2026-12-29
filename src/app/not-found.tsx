@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 px-5 py-20">
-      <h1 className="font-display text-4xl leading-snug">ไม่พบหน้านี้</h1>
+    <main className="grid flex-1 place-content-center justify-items-center bg-ice px-5 py-16 text-center">
+      <h1 className="font-display text-3xl leading-snug md:text-4xl">ไม่พบหน้านี้</h1>
       <p className="mt-3">ลิงก์อาจพิมพ์ผิด หรือหน้าถูกลบแล้ว</p>
-      <Link href="/" className="mt-6 inline-flex min-h-12 items-center bg-forest px-6 font-semibold text-white">กลับหน้าแรก</Link>
+      <Link href="/" className="btn mt-6 bg-navy text-white">กลับหน้าแรก</Link>
     </main>
   );
 }

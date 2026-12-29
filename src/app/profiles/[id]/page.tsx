@@ -18,17 +18,17 @@ export default async function Profile({ params }: { params: Promise<{ id: string
   return (
     <Page title={data.display_name}>
       <div className="flex flex-col gap-5 [overflow-wrap:anywhere]">
-        {data.faculty && <p className="font-semibold">{data.faculty}</p>}
+        {data.faculty && <p className="font-semibold text-soft">{data.faculty}</p>}
         <p className="whitespace-pre-line">{data.bio || "ยังไม่ได้เขียนแนะนำตัว"}</p>
         {data.skills.length > 0 ? (
           <ul aria-label="ทักษะ" className="flex flex-wrap gap-2">
-            {data.skills.map((s: string) => <li key={s} className="bg-mint px-3 py-1">{s}</li>)}
+            {data.skills.map((s: string) => <li key={s} className="rounded-full bg-mint px-4 py-1 font-medium">{s}</li>)}
           </ul>
         ) : (
           <p>ยังไม่ได้ใส่ทักษะ</p>
         )}
         {data.portfolio_url && (
-          <a href={data.portfolio_url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex min-h-11 items-center font-semibold underline">ดูผลงาน: {data.portfolio_url}</a>
+          <a href={data.portfolio_url} target="_blank" rel="noopener noreferrer nofollow" className="btn w-full flex-col bg-navy leading-snug text-white">ดูผลงาน <span className="text-base font-normal">{data.portfolio_url}</span></a>
         )}
       </div>
     </Page>
