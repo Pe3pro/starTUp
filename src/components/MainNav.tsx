@@ -10,13 +10,16 @@ const SECTIONS: { href: string; label: string; icon: IconName }[] = [
   { href: "/borrow", label: "ยืมของ", icon: "camera" },
 ];
 
+// หน้าย่อย เช่น /jobs/123 ยังถือว่าอยู่ในหมวดเดิม
+const inSection = (path: string, href: string) => path === href || (href !== "/" && path.startsWith(`${href}/`));
+
 /** เมนูบนของจอกว้าง */
 export function TopNav() {
   const path = usePathname();
   return (
     <nav aria-label="เมนูหลัก" className="ml-auto hidden gap-1 font-medium md:flex">
       {SECTIONS.map((s) => (
-        <Link key={s.href} href={s.href} aria-current={path === s.href ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full px-4 hover:bg-ice aria-[current=page]:bg-ice">
+        <Link key={s.href} href={s.href} aria-current={inSection(path, s.href) ? "page" : undefined} className="inline-flex min-h-11 items-center rounded-full px-4 hover:bg-ice aria-[current=page]:bg-ice">
           {s.label}
         </Link>
       ))}
@@ -37,7 +40,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={path === i.href ? "page" : undefined} className="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] leading-tight font-medium whitespace-nowrap text-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+            <Link href={i.href} aria-current={inSection(path, i.href) ? "page" : undefined} className="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[13px] leading-tight font-medium whitespace-nowrap text-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink">
               <span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-mint">
                 <Icon name={i.icon} />
               </span>

@@ -82,7 +82,7 @@ export default function Home() {
                   <strong className="block text-lg md:text-xl">{o.role}</strong>
                   <span className="block text-[15px] text-soft md:text-base">{o.detail}</span>
                 </span>
-                <Link href="/login" className="btn bg-navy px-4 text-base whitespace-nowrap text-white md:px-6">{o.cta}</Link>
+                <Link href={o.unit === "ตัว" ? "/borrow" : "/projects"} className="btn bg-navy px-4 text-base whitespace-nowrap text-white md:px-6">{o.cta}</Link>
               </li>
             ))}
           </ul>

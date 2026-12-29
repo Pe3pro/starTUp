@@ -15,6 +15,28 @@ export function Field({ label, hint, ...props }: { label: string; hint?: string 
   );
 }
 
+export function Area({ label, hint, ...props }: { label: string; hint?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return (
+    <label className="block font-semibold">
+      {label}
+      <textarea rows={4} className={INPUT} {...props} />
+      {hint && <span className="mt-1 block text-base leading-normal font-normal text-soft">{hint}</span>}
+    </label>
+  );
+}
+
+export function Select({ label, options, empty, ...props }: { label: string; options: string[]; empty: string } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <label className="block font-semibold">
+      {label}
+      <select className={INPUT} defaultValue="" {...props}>
+        <option value="">{empty}</option>
+        {options.map((o) => <option key={o}>{o}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export function Submit({ children, className = "bg-navy text-white" }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (
