@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="flex flex-wrap items-center justify-between gap-4 gutter bg-tangerine py-7 text-ink">
       <Logo accent="text-white" tu="text-ink" />
       <div className="flex flex-wrap items-center gap-x-6 font-semibold">
-        <span>สมัครด้วยอีเมลมหาวิทยาลัย มธ. เท่านั้น</span>
+        <span>เข้าใช้ด้วยบัญชีนักศึกษา มธ. เท่านั้น</span>
         <Link href="/privacy" className="inline-flex min-h-11 items-center underline">
           นโยบายข้อมูลส่วนตัว
         </Link>

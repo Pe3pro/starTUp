@@ -34,14 +34,9 @@ export async function SiteHeader() {
           </form>
         </>
       ) : (
-        <>
-          <Link href="/login" className="order-4 inline-flex min-h-11 items-center justify-self-end font-medium hover:underline sm:order-none">
-            เข้าสู่ระบบ
-          </Link>
-          <Link href="/signup" className={PRIMARY}>
-            สมัคร
-          </Link>
-        </>
+        <Link href="/login" className={PRIMARY}>
+          เข้าสู่ระบบ
+        </Link>
       )}
     </header>
   );

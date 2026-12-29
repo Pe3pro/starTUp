@@ -19,7 +19,7 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ wel
 
   return (
     <Page title="โปรไฟล์ของฉัน">
-      {welcome && <p role="status" className="mb-6 border-2 border-forest bg-mint px-4 py-3">ยืนยันอีเมลแล้ว เติมโปรไฟล์ให้เพื่อนรู้จักคุณได้เลย</p>}
+      {welcome && <p role="status" className="mb-6 border-2 border-forest bg-mint px-4 py-3">เข้าใช้ครั้งแรกเรียบร้อย เติมโปรไฟล์ให้เพื่อนรู้จักคุณได้เลย</p>}
       {!profile.data.bio && !profile.data.skills.length && <p className="mb-6">ยังไม่มีคำแนะนำตัวและทักษะ เติมไว้จะช่วยให้ถูกรับเข้าทีมง่ายขึ้น</p>}
       <p className="mb-6 [overflow-wrap:anywhere]">
         {user.email} · <Link href={`/profiles/${user.id}`} className="font-semibold underline">ดูแบบที่คนอื่นเห็น</Link>
