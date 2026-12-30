@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { cache } from "react";
+import type { User } from "@supabase/supabase-js";
 import { isUniversityEmail } from "./account";
 import { createClient, isSupabaseConfigured } from "./supabase/server";
 
@@ -14,8 +14,10 @@ export const getStudent = cache(async () => {
   return user?.email && user.email_confirmed_at && isUniversityEmail(user.email) ? user : null;
 });
 
+// ชั่วคราว: ปิดการบังคับล็อกอินไปก่อน ยังไม่ล็อกอินก็ใช้บัญชีทดสอบนี้แทนเพื่อเทสต์ฟีเจอร์อื่นได้
+const GUEST_STUDENT = { id: "00000000-0000-0000-0000-000000000000", email: "guest@dome.tu.ac.th" } as User;
+
 export async function requireStudent() {
-  const user = await getStudent();
-  if (!user) redirect("/login");
+  const user = (await getStudent()) ?? GUEST_STUDENT;
   return { user, supabase: await createClient() };
 }
