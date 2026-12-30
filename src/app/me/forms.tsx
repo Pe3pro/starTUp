@@ -1,23 +1,35 @@
 "use client";
 
 import { useActionState } from "react";
-import { Check, Field, INPUT, Message, Submit } from "@/components/form";
+import { Area, Check, Field, Message, Submit } from "@/components/form";
+import { PhotoInput } from "@/components/PhotoInput";
+import { TagInput } from "@/components/TagInput";
+import type { FormState } from "@/lib/account";
+import { shrinkPhotos } from "@/lib/shrink";
 import { requestDeletion, saveProfile } from "./actions";
 import { useL } from "@/components/Lang";
 
-export function ProfileForm({ initial }: { initial: Record<string, string> }) {
+export function ProfileForm({ initial, photo, skills, lookingFor }: { initial: Record<string, string>; photo?: string; skills: string[]; lookingFor: string[] }) {
   const { t } = useL();
-  const [state, action] = useActionState(saveProfile, {});
+  const [state, action] = useActionState(async (previous: FormState, form: FormData): Promise<FormState> => {
+    try {
+      await shrinkPhotos(form);
+    } catch {
+      return { error: "เปิดรูปนี้ไม่ได้ เลือกรูป JPG, PNG หรือ WebP", values: previous.values };
+    }
+    return saveProfile(previous, form);
+  }, {});
   const v = state.values ?? initial;
   return (
     <form action={action} className="flex flex-col gap-5">
+      <PhotoInput label={t("รูปโปรไฟล์")} current={photo} />
       <Field label={t("ชื่อที่ให้เพื่อนเห็น")} name="display_name" required maxLength={80} defaultValue={v.display_name} />
       <Field label={t("คณะ")} name="faculty" maxLength={100} defaultValue={v.faculty} />
-      <label className="block font-semibold">
-        {t("แนะนำตัว")}
-        <textarea name="bio" rows={4} maxLength={1000} className={INPUT} defaultValue={v.bio} />
-      </label>
-      <Field label={t("ทักษะ")} name="skills" maxLength={600} hint={t("คั่นด้วยจุลภาค เช่น พรีเซนต์, ทำสไลด์, ตัดต่อ")} defaultValue={v.skills} />
+      <Area label={t("แนะนำตัว")} name="bio" maxLength={1000} defaultValue={v.bio} />
+      <TagInput label={t("ทักษะ")} name="skills" max={20} initial={skills} placeholder={t("เช่น Marketing, Coding")} />
+      <TagInput label={t("กำลังมองหา")} name="looking_for" max={10} tone="bg-pink/55" initial={lookingFor} placeholder={t("เช่น ทีมแข่งแผนธุรกิจ")} />
+      <Area label={t("มองหาทีมหรืองานแบบไหน")} name="looking_note" maxLength={500} rows={3} defaultValue={v.looking_note} placeholder={t("เช่น อยากทำโปรเจกต์ที่ได้ลงมือจริง ถนัดงานเบื้องหลัง")} />
+      <Field label={t("ช่วงที่ว่าง")} name="availability" maxLength={100} defaultValue={v.availability} placeholder={t("เช่น เสาร์อาทิตย์ 6–10 ชม. ต่อสัปดาห์")} />
       <Field label={t("ลิงก์ผลงาน")} name="portfolio_url" type="url" maxLength={500} placeholder="https://" defaultValue={v.portfolio_url} />
 
       <fieldset className="mt-3 flex flex-col gap-5">

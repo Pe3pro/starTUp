@@ -11,7 +11,7 @@ const SECTIONS: { href: string; label: string; short: string; icon: IconName }[]
 ];
 
 // ฟอร์มโพสต์ทั้งสามแบบเป็นเมนูเดียวกัน ส่วนหน้าของแต่ละโพสต์นับเป็น "เข้าร่วม"
-const menuOf = (path: string) => (/^\/(projects|jobs|borrow)\/new$/.test(path) ? "/projects/new" : /^\/(join|projects|jobs|borrow)(\/|$)/.test(path) ? "/join" : path);
+const menuOf = (path: string) => (/^\/(projects|jobs|borrow)\/new$/.test(path) ? "/projects/new" : /^\/(join|projects|jobs|borrow)(\/|$)/.test(path) ? "/join" : path.startsWith("/me/") ? "/me" : path);
 
 /** เมนูบนของจอกว้าง */
 export function TopNav() {

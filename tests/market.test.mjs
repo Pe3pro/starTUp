@@ -1,8 +1,9 @@
 // สิทธิ์และกฎของหาทีม หางาน และยืมของ (รัน `npm run db:start` ก่อน)
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { before, test } from "node:test";
-import { client, service, student } from "./local.mjs";
+import { address, client, env, service, student } from "./local.mjs";
 
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
 const inDays = (n) => new Date(Date.parse(today) + n * 86_400_000).toISOString().slice(0, 10);
@@ -28,8 +29,9 @@ const upload = async (s) => {
   ok(await s.db.storage.from("photos").upload(path, PNG, { contentType: "image/png" }));
   return path;
 };
-const newJob = async (s, extra = {}) =>
-  ok(await s.db.from("openings").insert({ role: "ช่างภาพ", details: "x", category: "ช่างภาพ", place: "รังสิต", headcount: 1, pay: 0, work_on: inDays(3), ...extra }).select().single());
+const newJobRaw = (s, extra = {}) =>
+  s.db.from("openings").insert({ role: "ช่างภาพ", details: "x", category: "ช่างภาพ", place: "รังสิต", headcount: 1, pay: 0, work_on: inDays(3), ...extra }).select().single();
+const newJob = async (s, extra) => ok(await newJobRaw(s, extra));
 const applyTo = async (s, opening_id) => ok(await s.db.from("applications").insert({ opening_id, message: "สนใจ" }).select().single());
 const setStatus = (s, p_id, p_status) => s.db.rpc("set_application_status", { p_id, p_status });
 const lineOf = async (viewer, target) => ok(await viewer.db.from("contacts").select("line_id").eq("user_id", target.id)).length;
@@ -55,7 +57,7 @@ async function activeLoan(borrower, lender, late = 0) {
 }
 
 test("คนที่ไม่ได้ล็อกอินอ่านและเรียกอะไรไม่ได้", async () => {
-  for (const table of ["projects", "openings", "applications", "gear_requests", "items", "offers", "loans", "loan_photos", "penalties"]) {
+  for (const table of ["projects", "openings", "applications", "gear_requests", "items", "offers", "loans", "loan_photos", "penalties", "portfolio_items"]) {
     const { data, error } = await client().from(table).select("*");
     assert.ok(error && !data, table);
   }
@@ -242,4 +244,109 @@ test("ยกเลิกก่อนรับของ แล้วประก�
 test("ลบบัญชีระหว่างที่ยังยืมอยู่ไม่ได้", async () => {
   await activeLoan(cat, ben);
   assert.ok((await service.auth.admin.deleteUser(cat.id)).error);
+});
+
+test("รูปในโปรไฟล์และโพสต์: คนอื่นเห็นเมื่อแสดงอยู่ ใส่รูปคนอื่นไม่ได้ และลบรูปหลักฐานไม่ได้", async () => {
+  const sees = async (s, path) => !(await s.db.storage.from("photos").createSignedUrl(path, 60)).error;
+  const gone = async (s, path) => ok(await s.db.storage.from("photos").remove([path])).length === 1;
+  const path = await upload(ann);
+  assert.equal(await sees(ben, path), false);
+  const work = ok(await ann.db.from("portfolio_items").insert({ title: "งานออกแบบ", photo_path: path }).select().single());
+  assert.equal(await sees(ben, path), true);
+  assert.equal(await gone(ann, path), false);
+  fails(await ben.db.from("portfolio_items").insert({ title: "ของคนอื่น", photo_path: path }), "not_allowed");
+  fails(await ben.db.from("profiles").update({ photo_path: path }).eq("id", ben.id).select().single(), "not_allowed");
+  assert.deepEqual(ok(await ben.db.from("portfolio_items").delete().eq("id", work.id).select()), []);
+  ok(await ann.db.from("portfolio_items").delete().eq("id", work.id).select().single());
+  assert.equal(await sees(ben, path), false);
+  assert.equal(await gone(ben, path), false);
+  assert.equal(await gone(ann, path), true);
+
+  const cover = await upload(owner);
+  const job = await newJob(owner, { photo_path: cover, looking_for: ["ถ่ายรูป"], looking_note: "ว่างตอนเย็น" });
+  assert.equal(await sees(ann, cover), true);
+  fails(await newJobRaw(ben, { photo_path: cover }), "not_allowed");
+  assert.deepEqual(ok(await ann.db.from("openings").update({ looking_for: ["x"] }).eq("id", job.id).select()), []);
+  ok(await owner.db.from("openings").update({ looking_for: ["ตัดต่อ"] }).eq("id", job.id).select().single());
+  fails(await owner.db.from("openings").update({ looking_for: Array.from({ length: 11 }, (_, i) => `t${i}`) }).eq("id", job.id));
+  assert.equal(await gone(ann, (await newItem(ann)).photo_path), false);
+});
+
+test("ผลงานใส่ได้ไม่เกิน 12 รูป", async () => {
+  const path = await upload(cat);
+  for (let i = 0; i < 12; i++) ok(await cat.db.from("portfolio_items").insert({ title: `งาน ${i}`, photo_path: path }));
+  fails(await cat.db.from("portfolio_items").insert({ title: "เกิน", photo_path: path }), "portfolio_full");
+});
+
+test("CV: อ่านจากที่เก็บไฟล์ได้เฉพาะคนสมัคร เจ้าของโพสต์เห็นแค่ใบสมัคร และแนบไฟล์คนอื่นไม่ได้", async () => {
+  const bucket = (s) => s.db.storage.from("resumes");
+  const sees = async (s, path) => !(await bucket(s).createSignedUrl(path, 60)).error;
+  const send = async (s) => {
+    const path = `${s.id}/${randomUUID()}.pdf`;
+    ok(await bucket(s).upload(path, Buffer.from("%PDF-1.4"), { contentType: "application/pdf" }));
+    return path;
+  };
+  const job = await newJob(owner);
+  const path = await send(ann);
+  assert.equal(await sees(owner, path), false);
+  fails(await ben.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path, file_name: "cv.pdf" }), "not_allowed");
+  fails(await ann.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path }));
+  const a = ok(await ann.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path, file_name: "cv.pdf" }).select().single());
+  // เจ้าของโพสต์สร้างลิงก์เองไม่ได้ ต้องโหลดผ่านเว็บซึ่งตรวจสถานะทุกครั้ง
+  assert.equal(await sees(owner, path), false);
+  assert.equal(ok(await owner.db.from("applications").select("file_path").eq("id", a.id).single()).file_path, path);
+  assert.deepEqual(ok(await ben.db.from("applications").select("file_path").eq("id", a.id)), []);
+  assert.equal(await sees(ann, path), true);
+  assert.equal(await sees(ben, path), false);
+  assert.equal(ok(await bucket(ann).remove([path])).length, 0);
+  ok(await setStatus(owner, a.id, "rejected"));
+  assert.equal(await sees(owner, path), false);
+
+  const second = await send(ben);
+  const b = ok(await ben.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: second, file_name: "cv.pdf" }).select().single());
+  ok(await setStatus(ben, b.id, "withdrawn"));
+  assert.equal(await sees(owner, second), false);
+  assert.equal(ok(await bucket(ben).remove([second])).length, 1);
+  fails(await bucket(ann).upload(`${ben.id}/x.pdf`, Buffer.from("%PDF-1.4"), { contentType: "application/pdf" }));
+  fails(await bucket(ann).upload(`${ann.id}/x.html`, "<b>x</b>", { contentType: "text/html" }));
+});
+
+test("CV: ปลอมชนิดหรือนามสกุลไม่ได้", async () => {
+  const job = await newJob(owner);
+  const send = async (ext, contentType) => {
+    const path = `${cat.id}/${randomUUID()}.${ext}`;
+    ok(await cat.db.storage.from("resumes").upload(path, Buffer.from("MZ"), { contentType }));
+    return path;
+  };
+  const attach = (file_path, file_name) => cat.db.from("applications").insert({ opening_id: job.id, message: "x", file_path, file_name });
+  const pdf = await send("pdf", "application/pdf");
+  for (const name of ["cv.exe", "cv.pdf.exe", "cv.docx", "cv", "pdf"]) fails(await attach(pdf, name));
+  fails(await attach(await send("exe", "application/pdf"), "cv.exe"));
+  fails(await attach(await send("exe", "application/pdf"), "cv.pdf"));
+  fails(await attach(await send("pdf", "image/png"), "cv.pdf"), "not_allowed");
+  ok(await attach(pdf, "ประวัติ.PDF"));
+});
+
+test("ลบบัญชีที่ยังมี CV ค้างในที่เก็บไฟล์ไม่ได้ สคริปต์ลบทั้งไฟล์และบัญชี", async () => {
+  const dan = await student("dan");
+  const job = await newJob(owner);
+  const path = `${dan.id}/${randomUUID()}.pdf`;
+  ok(await dan.db.storage.from("resumes").upload(path, Buffer.from("%PDF-1.4"), { contentType: "application/pdf" }));
+  ok(await dan.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path, file_name: "cv.pdf" }));
+  const photoPath = await upload(dan);
+  assert.ok((await service.auth.admin.deleteUser(dan.id)).error);
+  const script = (...args) => spawnSync("node", ["scripts/delete-account.mjs", ...args], { encoding: "utf8", env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: env.API_URL, SUPABASE_SECRET_KEY: env.SECRET_KEY } });
+  const left = async () => (await Promise.all([["resumes", path], ["photos", photoPath]].map(async ([b, p]) => !(await service.storage.from(b).download(p)).error))).filter(Boolean).length;
+  assert.equal(script(address("dan")).status, 1);
+  assert.equal(await left(), 2);
+  const done = script(address("dan"), "--yes");
+  assert.equal(done.status, 0, done.stderr);
+  assert.equal(await left(), 0);
+  assert.deepEqual(ok(await service.from("profiles").select("id").eq("id", dan.id)), []);
+  // ยังยืมของอยู่: ต้องไม่ลบไฟล์หลักฐาน
+  const borrower = await student("eve");
+  const loan = await activeLoan(borrower, ben);
+  assert.equal(script(address("eve"), "--yes").status, 1);
+  const { path: proof } = ok(await borrower.db.from("loan_photos").select("path").eq("loan_id", loan).limit(1).single());
+  assert.ifError((await service.storage.from("photos").download(proof)).error);
 });

@@ -50,8 +50,9 @@ export default async function Home() {
         {/* ทับขอบกัน 1px และให้ก้นพื้นเป็นสีขาว กันเส้นบางๆ โผล่ตอนซูมจอ */}
         <section className="relative -mt-px overflow-hidden bg-[linear-gradient(to_top,#fff_4rem,var(--color-mint)_4rem)] pt-px">
           <Announcer>
-            <h1 className="font-display font-semibold text-[clamp(3rem,14.5vw,4rem)] leading-[1.2] md:text-[clamp(3.5rem,6.6vw,5.5rem)]">
-              <span className="inline-block">{t("ขาดอะไร")}</span> <span className="inline-block">{t("ประกาศเลย")}</span>
+            {/* หัวข้อเป็นอังกฤษทั้งสองภาษา หน้าไทยมีคำไทยกำกับข้างล่าง */}
+            <h1 lang="en" className="font-display text-[clamp(2.4rem,11.6vw,3.5rem)] leading-[1.2] font-semibold md:text-[clamp(2.6rem,4.4vw,4rem)]">
+              <span className="inline-block">Your Next Idea</span> <span className="inline-block text-balance">Partner Is Already Here.</span>
             </h1>
             <p className="mt-2 max-w-[26em] leading-normal md:mt-4 md:text-xl">{t("หาคน หางาน ยืมของ จากเพื่อนใน มธ.")}</p>
           </Announcer>

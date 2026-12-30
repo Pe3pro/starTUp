@@ -4,11 +4,10 @@ import { INPUT, Select } from "./form";
 import { getL } from "@/lib/lang";
 
 /** หนึ่งประกาศในหน้ารวม กดได้ทั้งใบ */
-export function Card({ href, title, tag, lines, badge, kind, tone = "bg-ice/55" }: { href: string; title: string; kind?: { label: string; tone: string }; tag?: string; lines: React.ReactNode[]; badge?: string; tone?: string }) {
+export function Card({ href, title, tag, lines, badge, tone = "bg-ice/55" }: { href: string; title: string; tag?: string; lines: React.ReactNode[]; badge?: string; tone?: string }) {
   return (
     <li>
       <Link href={href} className={`card-link block rounded-3xl p-5 leading-normal [overflow-wrap:anywhere] ${tone}`}>
-        {kind && <span className={`mb-2 inline-block rounded-full px-3 py-0.5 text-base font-semibold ${kind.tone}`}>{kind.label}</span>}
         <span className="flex items-start justify-between gap-3">
           <strong className="font-display text-xl leading-snug font-medium">{title}</strong>
           {badge && <span className="flex-none rounded-full bg-white px-3 py-0.5 text-base font-semibold">{badge}</span>}

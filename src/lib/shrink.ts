@@ -14,9 +14,9 @@ async function shrink(file: File) {
   return new File([blob], "photo.jpg", { type: "image/jpeg" });
 }
 
-/** ย่อทุกรูปในฟอร์ม ทำตอนส่งเสมอ จึงไม่มีทางส่งรูปต้นฉบับที่ยังย่อไม่เสร็จ */
+/** ย่อทุกรูปในช่อง photo ไฟล์ CV ส่งไปตามเดิม ทำตอนส่งเสมอ จึงไม่มีทางส่งรูปต้นฉบับที่ยังย่อไม่เสร็จ */
 export async function shrinkPhotos(form: FormData) {
   for (const [name, value] of [...form.entries()]) {
-    if (value instanceof File && value.size > 0) form.set(name, await shrink(value));
+    if (name === "photo" && value instanceof File && value.size > 0) form.set(name, await shrink(value));
   }
 }

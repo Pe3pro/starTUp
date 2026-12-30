@@ -5,9 +5,12 @@ import { Area, Field } from "@/components/form";
 import { Card, H2 } from "@/components/list";
 import { OpeningPanel } from "@/components/OpeningPanel";
 import { Page } from "@/components/Page";
+import { EditPost } from "@/components/PostExtras";
+import { PostView } from "@/components/show";
 import { addOpening, setClosed } from "@/lib/actions/posts";
 import { requireStudent } from "@/lib/auth";
 import { isUuid, today } from "@/lib/format";
+import { photoUrls } from "@/lib/photos";
 import { getL, pageTitle } from "@/lib/lang";
 
 export const generateMetadata = pageTitle("โปรเจกต์");
@@ -20,7 +23,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const [project, openings, gear, members] = await Promise.all([
-    supabase.from("projects").select("*, owner:profiles!owner_id(display_name)").eq("id", id).maybeSingle(),
+    supabase.from("projects").select("*, owner:profiles!owner_id(display_name, faculty, photo_path)").eq("id", id).maybeSingle(),
     supabase.from("openings").select("id, owner_id, role, details, headcount, accepted_count, closed").eq("project_id", id).order("created_at"),
     supabase.from("gear_requests").select("id, title, quantity, starts_on, ends_on, budget, status").eq("project_id", id).neq("status", "closed").order("created_at"),
     supabase.rpc("project_members", { p_project: id }),
@@ -30,16 +33,24 @@ export default async function Project({ params }: { params: Promise<{ id: string
   const p = project.data;
   const mine = p.owner_id === user.id;
   const stopped = p.closed || p.ends_on < today();
+  const urls = await photoUrls(supabase, [p.photo_path, p.owner.photo_path]);
   const roles = openings.data as Opening[];
 
   return (
     <Page title={p.title}>
-      <div className="flex flex-col gap-2 [overflow-wrap:anywhere]">
-        {p.closed && <p className="rounded-2xl bg-pink/40 px-4 py-3 font-semibold">{t("โปรเจกต์นี้ปิดแล้ว")}</p>}
-        <p className="text-soft">{t(p.category)}, {dayRange(p.starts_on, p.ends_on)}</p>
-        <p>{t("โดย")} <Link href={`/profiles/${p.owner_id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{p.owner.display_name}</Link></p>
-        <p className="whitespace-pre-line">{p.details}</p>
-      </div>
+      <PostView
+        kind="team"
+        title={p.title}
+        photo={urls.get(p.photo_path)}
+        ownerId={p.owner_id}
+        owner={p.owner}
+        ownerPhoto={urls.get(p.owner.photo_path)}
+        notice={p.closed ? t("โปรเจกต์นี้ปิดแล้ว") : undefined}
+        facts={[[t("หมวด"), t(p.category)], [t("ช่วงเวลา"), dayRange(p.starts_on, p.ends_on)]]}
+        details={p.details}
+        looking={p.looking_for}
+        note={p.looking_note}
+      />
 
       <section className="mt-10">
         <h2 className={H2}>{t("คนที่ขาด")}</h2>
@@ -85,7 +96,8 @@ export default async function Project({ params }: { params: Promise<{ id: string
       )}
 
       {mine && (
-        <section className="mt-12 border-t-2 border-ice pt-8">
+        <section className="mt-12 flex flex-col gap-5 border-t-2 border-ice pt-8">
+          <EditPost table="projects" id={id} photo={urls.get(p.photo_path)} tags={p.looking_for} note={p.looking_note} />
           <ActionForm action={setClosed.bind(null, "projects", id, !p.closed)} submit={p.closed ? t("เปิดโปรเจกต์อีกครั้ง") : t("ปิดโปรเจกต์")} submitClass="border-2 border-navy" ask={p.closed ? undefined : t("ปิดโปรเจกต์? ตำแหน่งและของที่ขาดจะหยุดรับคนใหม่")} />
         </section>
       )}

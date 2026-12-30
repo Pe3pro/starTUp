@@ -1,6 +1,8 @@
 import { ActionForm } from "@/components/ActionForm";
 import { Area, Field, Select } from "@/components/form";
 import { Page } from "@/components/Page";
+import { PhotoInput } from "@/components/PhotoInput";
+import { LookingFields } from "@/components/PostExtras";
 import { PostTypes } from "@/components/PostTypes";
 import { createJob } from "@/lib/actions/posts";
 import { requireStudent } from "@/lib/auth";
@@ -23,6 +25,8 @@ export default async function NewJob({ searchParams }: { searchParams: Promise<R
         <Field label={t("ชื่องาน")} name="role" required maxLength={80} placeholder={t("เช่น สตาฟงานเปิดโลกชมรม")} />
         <Select label={t("ประเภทงาน")} name="category" required options={JOB_CATEGORIES} defaultValue={JOB_CATEGORIES.includes(category) ? category : ""} empty={t("เลือกประเภท")} />
         <Area label={t("รายละเอียด")} name="details" required maxLength={2000} rows={5} />
+        <PhotoInput label={t("รูปหน้าปก (ไม่บังคับ)")} hint={t("รูปนี้จะขึ้นบนการ์ดในหน้า “ฉันอยากเข้าร่วม”")} />
+        <LookingFields />
         <Field label={t("รับกี่คน")} name="headcount" type="number" inputMode="numeric" required min={1} max={50} defaultValue={1} />
         <Field label={t("วันทำงาน")} name="work_on" type="date" required min={today()} />
         <Field label={t("สถานที่")} name="place" required maxLength={120} placeholder={t("เช่น มธ. รังสิต")} />
