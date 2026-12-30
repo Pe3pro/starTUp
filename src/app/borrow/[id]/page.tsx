@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { Facts, H2 } from "@/components/list";
 import { Page } from "@/components/Page";
+import { EditPost } from "@/components/PostExtras";
+import { PostView } from "@/components/show";
 import { chooseOffer, setRequestStatus, withdrawOffer } from "@/lib/actions/loans";
 import { requireStudent } from "@/lib/auth";
 import { isUuid, today } from "@/lib/format";
@@ -23,7 +25,7 @@ export default async function GearRequest({ params }: { params: Promise<{ id: st
   const { user, supabase } = await requireStudent();
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { data: r, error } = await supabase.from("gear_requests").select("*, owner:profiles!owner_id(display_name), project:projects(id, title, closed)").eq("id", id).maybeSingle();
+  const { data: r, error } = await supabase.from("gear_requests").select("*, owner:profiles!owner_id(display_name, faculty, photo_path), project:projects(id, title, closed)").eq("id", id).maybeSingle();
   if (error) throw new Error("load_request_failed");
   if (!r) notFound();
   const mine = r.owner_id === user.id;
@@ -34,18 +36,15 @@ export default async function GearRequest({ params }: { params: Promise<{ id: st
   ]);
   if (offers.error || loan.error || items?.error) throw new Error("load_offers_failed");
   const rows = offers.data as unknown as Offer[];
-  const urls = await photoUrls(supabase, rows.map((o) => o.item.photo_path));
+  const urls = await photoUrls(supabase, [r.photo_path, r.owner.photo_path, ...rows.map((o) => o.item.photo_path)]);
   const passed = r.starts_on < today();
   const open = r.status === "open" && !passed && !r.project?.closed;
 
   return (
     <Page title={r.title}>
-      <div className="[overflow-wrap:anywhere]">
-        <p>{t("โดย")} <Link href={`/profiles/${r.owner_id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{r.owner.display_name}</Link></p>
-        <Facts rows={[[t("งบ"), budgetText(r.budget)], [t("วันใช้"), dayRange(r.starts_on, r.ends_on)], [t("จำนวน"), t("{0} ชิ้น", r.quantity)], [t("หมวด"), t(r.category)]]} />
-        {r.project && <p className="mt-3">{t("สำหรับโปรเจกต์")} <Link href={`/projects/${r.project.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{r.project.title}</Link></p>}
-        {r.details && <p className="mt-4 whitespace-pre-line">{r.details}</p>}
-      </div>
+      <PostView kind="gear" title={r.title} photo={urls.get(r.photo_path)} ownerId={r.owner_id} owner={r.owner} ownerPhoto={urls.get(r.owner.photo_path)} facts={[[t("งบ"), budgetText(r.budget)], [t("วันใช้"), dayRange(r.starts_on, r.ends_on)], [t("จำนวน"), t("{0} ชิ้น", r.quantity)], [t("หมวด"), t(r.category)]]} details={r.details}>
+        {r.project && <p>{t("สำหรับโปรเจกต์")} <Link href={`/projects/${r.project.id}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{r.project.title}</Link></p>}
+      </PostView>
 
       {loan.data && <Link href={`/loans/${loan.data.id}`} className="btn mt-6 w-full bg-navy text-white">{t("ดูข้อตกลงการยืม")}</Link>}
       {!open && !loan.data && <p className="mt-6 rounded-2xl bg-ice/55 p-4 font-semibold">{r.status === "matched" ? t("เจ้าของประกาศเลือกข้อเสนอแล้ว") : passed ? t("เลยวันรับของแล้ว ไม่รับข้อเสนอเพิ่ม") : t("ประกาศนี้ปิดแล้ว")}</p>}
@@ -82,7 +81,8 @@ export default async function GearRequest({ params }: { params: Promise<{ id: st
       )}
 
       {mine && !loan.data && !passed && (
-        <section className="mt-12 border-t-2 border-ice pt-8">
+        <section className="mt-12 flex flex-col gap-5 border-t-2 border-ice pt-8">
+          <EditPost table="gear_requests" id={id} photo={urls.get(r.photo_path)} />
           <ActionForm action={setRequestStatus.bind(null, id, r.status === "open" ? "closed" : "open")} submit={r.status === "open" ? t("ปิดประกาศ") : t("เปิดประกาศอีกครั้ง")} submitClass="border-2 border-navy" />
         </section>
       )}

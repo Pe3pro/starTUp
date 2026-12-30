@@ -4,6 +4,7 @@ import { Empty, Filters } from "@/components/list";
 import { Page } from "@/components/Page";
 import { JobCard, ProjectCard, RequestCard } from "@/components/posts";
 import { requireStudent } from "@/lib/auth";
+import { photoUrls } from "@/lib/photos";
 import { dateParam, param, searchIn } from "@/lib/format";
 import { GEAR_CATEGORIES, JOB_CATEGORIES, PROJECT_CATEGORIES } from "@/lib/options";
 import { hasRoom, type JobRow, openJobs, openProjects, openRequests, type ProjectRow, type RequestRow, stillNeeds, stillWanted } from "@/lib/posts";
@@ -62,10 +63,14 @@ export default async function Join({ searchParams }: { searchParams: Promise<Rec
   const none = { data: [], error: null };
   const [p, j, r] = await Promise.all([show("team") ? projects.limit(LIMIT) : none, show("job") ? jobs.limit(LIMIT) : none, show("lend") ? requests.limit(LIMIT) : none]);
   if (p.error || j.error || r.error) throw new Error("load_posts_failed");
+  const projectRows = (p.data as unknown as ProjectRow[]).filter((x) => stillNeeds(x).length);
+  const jobRows = (j.data as unknown as JobRow[]).filter(hasRoom);
+  const requestRows = (r.data as unknown as RequestRow[]).filter(stillWanted);
+  const urls = await photoUrls(supabase, [...projectRows, ...jobRows, ...requestRows].map((x) => x.photo_path));
   const cards = [
-    ...(p.data as unknown as ProjectRow[]).filter((x) => stillNeeds(x).length).map((x) => ({ at: x.created_at, card: <ProjectCard key={x.id} p={x} /> })),
-    ...(j.data as unknown as JobRow[]).filter(hasRoom).map((x) => ({ at: x.created_at, card: <JobCard key={x.id} j={x} /> })),
-    ...(r.data as unknown as RequestRow[]).filter(stillWanted).map((x) => ({ at: x.created_at, card: <RequestCard key={x.id} r={x} /> })),
+    ...projectRows.map((x) => ({ at: x.created_at, card: <ProjectCard key={x.id} p={x} photo={urls.get(x.photo_path)} /> })),
+    ...jobRows.map((x) => ({ at: x.created_at, card: <JobCard key={x.id} j={x} photo={urls.get(x.photo_path)} /> })),
+    ...requestRows.map((x) => ({ at: x.created_at, card: <RequestCard key={x.id} r={x} photo={urls.get(x.photo_path)} /> })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   const link = (key: string, word: string) => {
@@ -74,7 +79,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<Rec
   };
 
   return (
-    <Page title={t("ฉันอยากเข้าร่วม")}>
+    <Page title={t("ฉันอยากเข้าร่วม")} wide>
       <nav aria-label={t("ประเภทโพสต์")} className="mb-5">
         <ul className="flex flex-wrap gap-1.5 md:gap-2">
           {TYPES.map((tag) => (
@@ -94,7 +99,7 @@ export default async function Join({ searchParams }: { searchParams: Promise<Rec
         {type.key === "job" && <Check name="paid" defaultChecked={paid}>{t("เฉพาะงานที่มีค่าจ้าง")}</Check>}
         {type.key === "lend" && <Field label={t("งบอย่างน้อย (บาท)")} name="budget" type="number" inputMode="numeric" min={0} max={1000000} defaultValue={budget || ""} />}
       </Filters>
-      {cards.length === 0 ? <Empty filtered={!!(q || category || from || to || paid || budget)} href={link(type.key, "")}>{t(type.empty)}</Empty> : <ul className="flex flex-col gap-3">{cards.map((c) => c.card)}</ul>}
+      {cards.length === 0 ? <Empty filtered={!!(q || category || from || to || paid || budget)} href={link(type.key, "")}>{t(type.empty)}</Empty> : <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">{cards.map((c) => c.card)}</ul>}
     </Page>
   );
 }

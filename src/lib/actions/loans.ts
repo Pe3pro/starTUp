@@ -7,12 +7,12 @@ import { requireStudent } from "@/lib/auth";
 import { date, dateRange, explain, int } from "@/lib/forms";
 import { isUuid } from "@/lib/format";
 import { GEAR_CATEGORIES } from "@/lib/options";
-import { uploadPhoto } from "@/lib/photos";
+import { dropPhoto, optionalPhoto, uploadPhoto } from "@/lib/photos";
 
 const MAX = 1_000_000;
 
 export async function createRequest(projectId: string | null, _: FormState, form: FormData): Promise<FormState> {
-  const { supabase } = await requireStudent();
+  const { user, supabase } = await requireStudent();
   const title = field(form, "title");
   const category = field(form, "category");
   const quantity = int(form, "quantity", 1, 100);
@@ -23,12 +23,17 @@ export async function createRequest(projectId: string | null, _: FormState, form
   if (!quantity) return { error: "จำนวนต้องเป็น 1 ถึง 100" };
   if (typeof range === "string") return { error: range };
   if (budget === null) return { error: "ใส่งบเป็นตัวเลข ถ้าขอยืมฟรีใส่ 0" };
+  const photo = await optionalPhoto(supabase, user.id, form.get("photo"));
+  if ("error" in photo) return photo;
   const { data, error } = await supabase
     .from("gear_requests")
-    .insert({ project_id: projectId, title, category, quantity, budget, details: field(form, "details"), ...range })
+    .insert({ project_id: projectId, title, category, quantity, budget, details: field(form, "details"), ...range, photo_path: photo.path })
     .select("id")
     .single();
-  if (error) return { error: explain(error) };
+  if (error) {
+    await dropPhoto(supabase, photo.path);
+    return { error: explain(error) };
+  }
   redirect(`/borrow/${data.id}`);
 }
 

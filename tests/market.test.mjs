@@ -28,8 +28,9 @@ const upload = async (s) => {
   ok(await s.db.storage.from("photos").upload(path, PNG, { contentType: "image/png" }));
   return path;
 };
-const newJob = async (s, extra = {}) =>
-  ok(await s.db.from("openings").insert({ role: "ช่างภาพ", details: "x", category: "ช่างภาพ", place: "รังสิต", headcount: 1, pay: 0, work_on: inDays(3), ...extra }).select().single());
+const newJobRaw = (s, extra = {}) =>
+  s.db.from("openings").insert({ role: "ช่างภาพ", details: "x", category: "ช่างภาพ", place: "รังสิต", headcount: 1, pay: 0, work_on: inDays(3), ...extra }).select().single();
+const newJob = async (s, extra) => ok(await newJobRaw(s, extra));
 const applyTo = async (s, opening_id) => ok(await s.db.from("applications").insert({ opening_id, message: "สนใจ" }).select().single());
 const setStatus = (s, p_id, p_status) => s.db.rpc("set_application_status", { p_id, p_status });
 const lineOf = async (viewer, target) => ok(await viewer.db.from("contacts").select("line_id").eq("user_id", target.id)).length;
@@ -55,7 +56,7 @@ async function activeLoan(borrower, lender, late = 0) {
 }
 
 test("คนที่ไม่ได้ล็อกอินอ่านและเรียกอะไรไม่ได้", async () => {
-  for (const table of ["projects", "openings", "applications", "gear_requests", "items", "offers", "loans", "loan_photos", "penalties"]) {
+  for (const table of ["projects", "openings", "applications", "gear_requests", "items", "offers", "loans", "loan_photos", "penalties", "portfolio_items"]) {
     const { data, error } = await client().from(table).select("*");
     assert.ok(error && !data, table);
   }
@@ -242,4 +243,36 @@ test("ยกเลิกก่อนรับของ แล้วประก�
 test("ลบบัญชีระหว่างที่ยังยืมอยู่ไม่ได้", async () => {
   await activeLoan(cat, ben);
   assert.ok((await service.auth.admin.deleteUser(cat.id)).error);
+});
+
+test("รูปในโปรไฟล์และโพสต์: คนอื่นเห็นเมื่อแสดงอยู่ ใส่รูปคนอื่นไม่ได้ และลบรูปหลักฐานไม่ได้", async () => {
+  const sees = async (s, path) => !(await s.db.storage.from("photos").createSignedUrl(path, 60)).error;
+  const gone = async (s, path) => ok(await s.db.storage.from("photos").remove([path])).length === 1;
+  const path = await upload(ann);
+  assert.equal(await sees(ben, path), false);
+  const work = ok(await ann.db.from("portfolio_items").insert({ title: "งานออกแบบ", photo_path: path }).select().single());
+  assert.equal(await sees(ben, path), true);
+  assert.equal(await gone(ann, path), false);
+  fails(await ben.db.from("portfolio_items").insert({ title: "ของคนอื่น", photo_path: path }), "not_allowed");
+  fails(await ben.db.from("profiles").update({ photo_path: path }).eq("id", ben.id).select().single(), "not_allowed");
+  assert.deepEqual(ok(await ben.db.from("portfolio_items").delete().eq("id", work.id).select()), []);
+  ok(await ann.db.from("portfolio_items").delete().eq("id", work.id).select().single());
+  assert.equal(await sees(ben, path), false);
+  assert.equal(await gone(ben, path), false);
+  assert.equal(await gone(ann, path), true);
+
+  const cover = await upload(owner);
+  const job = await newJob(owner, { photo_path: cover, looking_for: ["ถ่ายรูป"], looking_note: "ว่างตอนเย็น" });
+  assert.equal(await sees(ann, cover), true);
+  fails(await newJobRaw(ben, { photo_path: cover }), "not_allowed");
+  assert.deepEqual(ok(await ann.db.from("openings").update({ looking_for: ["x"] }).eq("id", job.id).select()), []);
+  ok(await owner.db.from("openings").update({ looking_for: ["ตัดต่อ"] }).eq("id", job.id).select().single());
+  fails(await owner.db.from("openings").update({ looking_for: Array.from({ length: 11 }, (_, i) => `t${i}`) }).eq("id", job.id));
+  assert.equal(await gone(ann, (await newItem(ann)).photo_path), false);
+});
+
+test("ผลงานใส่ได้ไม่เกิน 12 รูป", async () => {
+  const path = await upload(cat);
+  for (let i = 0; i < 12; i++) ok(await cat.db.from("portfolio_items").insert({ title: `งาน ${i}`, photo_path: path }));
+  fails(await cat.db.from("portfolio_items").insert({ title: "เกิน", photo_path: path }), "portfolio_full");
 });

@@ -41,7 +41,7 @@ const RULES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export default async function Home() {
-  const { t } = await getL();
+  const { lang, t } = await getL();
   const latest = (await getStudent()) && (await loadLatest());
   return (
     <>
@@ -50,8 +50,9 @@ export default async function Home() {
         {/* ทับขอบกัน 1px และให้ก้นพื้นเป็นสีขาว กันเส้นบางๆ โผล่ตอนซูมจอ */}
         <section className="relative -mt-px overflow-hidden bg-[linear-gradient(to_top,#fff_4rem,var(--color-mint)_4rem)] pt-px">
           <Announcer>
-            <h1 className="font-display font-semibold text-[clamp(3rem,14.5vw,4rem)] leading-[1.2] md:text-[clamp(3.5rem,6.6vw,5.5rem)]">
-              <span className="inline-block">{t("ขาดอะไร")}</span> <span className="inline-block">{t("ประกาศเลย")}</span>
+            {/* หัวข้ออังกฤษยาวกว่า ตัวจึงเล็กลงให้พอดีจอ */}
+            <h1 className={`font-display leading-[1.2] font-semibold ${lang === "en" ? "text-[clamp(2.4rem,11.6vw,3.5rem)] md:text-[clamp(2.6rem,4.4vw,4rem)]" : "text-[clamp(3rem,14.5vw,4rem)] md:text-[clamp(3.5rem,6.6vw,5.5rem)]"}`}>
+              <span className="inline-block">{t("ขาดอะไร")}</span> <span className="inline-block text-balance">{t("ประกาศเลย")}</span>
             </h1>
             <p className="mt-2 max-w-[26em] leading-normal md:mt-4 md:text-xl">{t("หาคน หางาน ยืมของ จากเพื่อนใน มธ.")}</p>
           </Announcer>

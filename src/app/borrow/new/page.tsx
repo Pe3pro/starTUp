@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { Area, Field, Select } from "@/components/form";
 import { Page } from "@/components/Page";
+import { PhotoInput } from "@/components/PhotoInput";
 import { PostTypes } from "@/components/PostTypes";
 import { createRequest } from "@/lib/actions/loans";
 import { requireStudent } from "@/lib/auth";
@@ -46,6 +47,7 @@ export default async function NewRequest({ searchParams }: { searchParams: Promi
           </div>
           <Field label={t("งบค่ายืมรวม (บาท)")} name="budget" type="number" inputMode="numeric" required min={0} max={1000000} hint={t("ขอยืมฟรีใส่ 0")} />
           <Area label={t("รายละเอียด (ไม่บังคับ)")} name="details" maxLength={2000} placeholder={t("เอาไปใช้ทำอะไร ต้องมีอะไรมาด้วย")} />
+          <PhotoInput label={t("รูปหน้าปก (ไม่บังคับ)")} hint={t("ใส่รูปตัวอย่างของที่อยากได้ รูปจะขึ้นบนการ์ด")} />
         </ActionForm>
       )}
     </Page>
