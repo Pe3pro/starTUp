@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
-const env = Object.fromEntries(
+export const env = Object.fromEntries(
   execFileSync("npx", ["supabase", "status", "-o", "env"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
     .split("\n")
     .map((line) => line.match(/^(\w+)="(.*)"$/))

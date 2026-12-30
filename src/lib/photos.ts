@@ -48,13 +48,6 @@ export async function dropResume(db: Db, path?: string) {
   if (error) console.error(`resume: ${error.message}`);
 }
 
-/** ลิงก์ดาวน์โหลด CV ชั่วคราว 1 ชั่วโมง ให้ดาวน์โหลดเสมอ ไม่เปิดในเว็บ */
-export async function resumeUrl(db: Db, path?: string, name?: string) {
-  if (!path) return undefined;
-  const { data } = await db.storage.from("resumes").createSignedUrl(path, 3600, { download: name || true });
-  return data?.signedUrl;
-}
-
 /** ลบไฟล์ที่ไม่ได้ใช้แล้ว ฐานข้อมูลไม่ยอมให้ลบรูปที่ยังแสดงอยู่หรือเป็นหลักฐานการยืม */
 export async function dropPhoto(db: Db, path: string) {
   if (!path) return;

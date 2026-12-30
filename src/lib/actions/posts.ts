@@ -6,6 +6,7 @@ import { field, type FormState } from "@/lib/account";
 import { requireStudent } from "@/lib/auth";
 import { BAD_LINK, date, dateRange, explain, int, isLink, lookingFor } from "@/lib/forms";
 import { dropPhoto, dropResume, optionalPhoto, uploadResume } from "@/lib/photos";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { JOB_CATEGORIES, PROJECT_CATEGORIES } from "@/lib/options";
 
 export async function createProject(_: FormState, form: FormData): Promise<FormState> {
@@ -95,6 +96,12 @@ export async function setApplication(id: string, status: "accepted" | "rejected"
   if (!error && status === "withdrawn") {
     const { data } = await supabase.from("applications").select("*").eq("id", id).eq("applicant_id", user.id).maybeSingle();
     await dropResume(supabase, data?.file_path);
+  }
+  if (!error && status === "rejected") {
+    // เจ้าของโพสต์ไม่มีสิทธิ์ลบไฟล์ของคนสมัคร เซิร์ฟเวอร์จึงลบให้ โดยอ่าน path จากใบสมัครที่เขาตัดสินเองเท่านั้น
+    const { data } = await supabase.from("applications").select("file_path").eq("id", id).eq("status", "rejected").maybeSingle();
+    const admin = createAdminClient();
+    if (admin) await dropResume(admin, data?.file_path);
   }
   revalidatePath("/", "layout");
   return error ? { error: explain(error) } : {};

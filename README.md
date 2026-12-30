@@ -83,6 +83,15 @@ npm test
 insert into private.admins select id from auth.users where email = 'someone@dome.tu.ac.th';
 ```
 
+### ลบบัญชีตามคำขอ
+
+ลบรูปและ CV ในที่เก็บไฟล์ไปพร้อมบัญชี อย่าลบจากหน้า Authentication ของ Supabase เพราะไฟล์จะค้างอยู่ (บัญชีที่มี CV ระบบจะไม่ยอมให้ลบแบบนั้น)
+คำสั่งใช้ค่าใน `.env.local` และจะแค่บอกว่าจะลบใคร จนกว่าจะใส่ `--yes` ต่อท้าย
+
+```bash
+npm run account:delete -- someone@dome.tu.ac.th
+```
+
 ### เพิ่มโดเมนอีเมลอื่น
 
 เพิ่มแถวใน `private.allowed_email_domains` และแก้ `EMAIL_DOMAINS` ใน `src/lib/account.ts`
