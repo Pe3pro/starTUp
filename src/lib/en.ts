@@ -27,8 +27,6 @@ export const EN: Record<string, string> = {
   "{0} ถึง {1}": "{0} to {1}",
 
   // หน้าแรก
-  "ขาดอะไร": "Your Next Idea",
-  "ประกาศเลย": "Partner Is Already Here.",
   "หาคน หางาน ยืมของ จากเพื่อนใน มธ.": "Find people, find work, and borrow gear from fellow Thammasat students.",
   "มือถือโทรโข่ง": "A hand holding a megaphone",
   "ทีมแข่งขัน": "Teammates",
@@ -448,12 +446,12 @@ export const EN: Record<string, string> = {
 
   // นโยบายข้อมูลส่วนตัว
   "เก็บอะไร": "What we collect",
-  "อีเมลมหาวิทยาลัย ชื่อ และคณะ ที่ได้จากระบบของ มธ. ตอนเข้าใช้ครั้งแรก รวมถึง รูปโปรไฟล์ รูปผลงาน คำแนะนำตัว ทักษะ ลิงก์ผลงาน ช่องทางติดต่อที่คุณกรอกเอง ประกาศ ใบสมัคร ข้อตกลงการยืม รูปสภาพของ และวันเวลาที่คุณให้ความยินยอม": "Your university email, name and faculty, received from Thammasat's system the first time you log in. Also your profile and portfolio photos, introduction, skills, portfolio link, the contact details you enter, posts, applications, loan agreements, condition photos, and the date and time you gave consent.",
+  "อีเมลมหาวิทยาลัย ชื่อ และคณะ ที่ได้จากระบบของ มธ. ตอนเข้าใช้ครั้งแรก รวมถึง รูปโปรไฟล์ รูปผลงาน คำแนะนำตัว ทักษะ ลิงก์ผลงาน ช่องทางติดต่อที่คุณกรอกเอง ประกาศ ใบสมัครและ CV ที่แนบ ข้อตกลงการยืม รูปสภาพของ และวันเวลาที่คุณให้ความยินยอม": "Your university email, name and faculty, received from Thammasat's system the first time you log in. Also your profile and portfolio photos, introduction, skills, portfolio link, the contact details you enter, posts, applications and attached CVs, loan agreements, condition photos, and the date and time you gave consent.",
   "ส่งไปตรวจกับ TU API ของมหาวิทยาลัยตอนเข้าสู่ระบบเท่านั้น เว็บไม่เก็บรหัสผ่าน ส่วนรหัสนักศึกษาใช้จำกัดจำนวนครั้งที่ลองรหัสผ่าน และเก็บไว้ชั่วคราว": "Only sent to the university's TU API to check when you log in. We don't store your password. Your student ID is used to limit password attempts and is kept temporarily.",
   "ใช้ทำอะไร": "How we use it",
   "ยืนยันว่าเป็นนักศึกษา มธ. ให้หาทีม หางาน และยืมของกันได้ และเป็นหลักฐานเมื่อมีข้อพิพาท": "To confirm you're a Thammasat student, to let students find teams, find work and borrow gear, and as evidence in a dispute.",
   "ใครเห็น": "Who can see it",
-  "โปรไฟล์เห็นได้เฉพาะนักศึกษา มธ. ที่เข้าสู่ระบบแล้ว ช่องทางติดต่อแสดงให้อีกฝ่ายเมื่อรับเข้าทีม รับเข้าทำงาน หรือตกลงยืมกันแล้วเท่านั้น ใบสมัครเห็นได้เฉพาะคนสมัครกับเจ้าของประกาศ ข้อตกลงและรูปของการยืมเห็นได้เฉพาะสองฝ่ายกับแอดมิน": "Only logged-in Thammasat students can see profiles. Contact details are shown to the other person only once a team, job or loan is agreed. Applications are visible only to the applicant and the post's owner. Loan agreements and photos are visible only to the two people involved and admins.",
+  "โปรไฟล์เห็นได้เฉพาะนักศึกษา มธ. ที่เข้าสู่ระบบแล้ว ช่องทางติดต่อแสดงให้อีกฝ่ายเมื่อรับเข้าทีม รับเข้าทำงาน หรือตกลงยืมกันแล้วเท่านั้น ใบสมัครและ CV เห็นได้เฉพาะคนสมัครกับเจ้าของประกาศ ข้อตกลงและรูปของการยืมเห็นได้เฉพาะสองฝ่ายกับแอดมิน": "Only logged-in Thammasat students can see profiles. Contact details are shown to the other person only once a team, job or loan is agreed. Applications and CVs are visible only to the applicant and the post's owner. Loan agreements and photos are visible only to the two people involved and admins.",
   "ลบข้อมูล": "Deleting your data",
   "ส่งคำขอลบบัญชีได้จากหน้าโปรไฟล์ หากยังมีการยืมหรือค่าปรับค้าง ต้องจัดการให้เสร็จก่อน": "Request deletion from your profile page. Finish any open loans or unpaid penalties first.",
   "ฉบับร่างสำหรับทดลองใช้ รุ่น {0}": "Draft for testing, version {0}",
@@ -567,4 +565,14 @@ export const EN: Record<string, string> = {
   "ใส่ชื่อผลงาน": "Enter a title",
   "เพิ่มผลงานแล้ว": "Work added",
   "แก้โพสต์แล้ว": "Post updated",
+  // แนบ CV
+  "เลือกไฟล์": "Choose a file",
+  "เอาไฟล์ออก": "Remove file",
+  "ดาวน์โหลด CV: {0}": "Download CV: {0}",
+  "แนบไฟล์แล้ว: {0}": "File attached: {0}",
+  "CV หรือ resume (ไม่บังคับ)": "CV or resume (optional)",
+  "PDF, Word, JPG หรือ PNG ไม่เกิน 4 MB เห็นเฉพาะเจ้าของโพสต์นี้": "PDF, Word, JPG or PNG, up to 4 MB. Only this post's owner can see it.",
+  "ใช้ได้เฉพาะไฟล์ PDF, Word, JPG หรือ PNG": "Only PDF, Word, JPG or PNG files work",
+  "ไฟล์ต้องไม่เกิน 4 MB": "Files must be 4 MB or smaller",
+  "อัปโหลดไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง": "The file didn't upload. Try again.",
 };

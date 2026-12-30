@@ -276,3 +276,33 @@ test("ผลงานใส่ได้ไม่เกิน 12 รูป", asyn
   for (let i = 0; i < 12; i++) ok(await cat.db.from("portfolio_items").insert({ title: `งาน ${i}`, photo_path: path }));
   fails(await cat.db.from("portfolio_items").insert({ title: "เกิน", photo_path: path }), "portfolio_full");
 });
+
+test("CV เห็นเฉพาะคนสมัครกับเจ้าของโพสต์ และเปิดไม่ได้หลังถอนหรือถูกปฏิเสธ", async () => {
+  const bucket = (s) => s.db.storage.from("resumes");
+  const sees = async (s, path) => !(await bucket(s).createSignedUrl(path, 60)).error;
+  const send = async (s) => {
+    const path = `${s.id}/${randomUUID()}.pdf`;
+    ok(await bucket(s).upload(path, Buffer.from("%PDF-1.4"), { contentType: "application/pdf" }));
+    return path;
+  };
+  const job = await newJob(owner);
+  const path = await send(ann);
+  assert.equal(await sees(owner, path), false);
+  fails(await ben.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path, file_name: "cv.pdf" }), "not_allowed");
+  fails(await ann.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path }));
+  const a = ok(await ann.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: path, file_name: "cv.pdf" }).select().single());
+  assert.equal(await sees(owner, path), true);
+  assert.equal(await sees(ann, path), true);
+  assert.equal(await sees(ben, path), false);
+  assert.equal(ok(await bucket(ann).remove([path])).length, 0);
+  ok(await setStatus(owner, a.id, "rejected"));
+  assert.equal(await sees(owner, path), false);
+
+  const second = await send(ben);
+  const b = ok(await ben.db.from("applications").insert({ opening_id: job.id, message: "x", file_path: second, file_name: "cv.pdf" }).select().single());
+  ok(await setStatus(ben, b.id, "withdrawn"));
+  assert.equal(await sees(owner, second), false);
+  assert.equal(ok(await bucket(ben).remove([second])).length, 1);
+  fails(await bucket(ann).upload(`${ben.id}/x.pdf`, Buffer.from("%PDF-1.4"), { contentType: "application/pdf" }));
+  fails(await bucket(ann).upload(`${ann.id}/x.html`, "<b>x</b>", { contentType: "text/html" }));
+});

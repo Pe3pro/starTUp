@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { field, type FormState } from "@/lib/account";
 import { requireStudent } from "@/lib/auth";
 import { BAD_LINK, date, dateRange, explain, int, isLink, lookingFor } from "@/lib/forms";
-import { dropPhoto, optionalPhoto } from "@/lib/photos";
+import { dropPhoto, dropResume, optionalPhoto, uploadResume } from "@/lib/photos";
 import { JOB_CATEGORIES, PROJECT_CATEGORIES } from "@/lib/options";
 
 export async function createProject(_: FormState, form: FormData): Promise<FormState> {
@@ -73,20 +73,29 @@ export async function createJob(_: FormState, form: FormData): Promise<FormState
 }
 
 export async function apply(openingId: string, _: FormState, form: FormData): Promise<FormState> {
-  const { supabase } = await requireStudent();
+  const { user, supabase } = await requireStudent();
   const message = field(form, "message");
   const portfolio_url = field(form, "portfolio_url");
   if (!message) return { error: "เขียนแนะนำตัวสั้นๆ" };
   if (!isLink(portfolio_url)) return { error: BAD_LINK };
-  const { error } = await supabase.from("applications").insert({ opening_id: openingId, message, portfolio_url });
-  if (error) return { error: explain(error) };
+  const resume = await uploadResume(supabase, user.id, form.get("resume"));
+  if ("error" in resume) return resume;
+  const { error } = await supabase.from("applications").insert({ opening_id: openingId, message, portfolio_url, ...resume });
+  if (error) {
+    await dropResume(supabase, resume.file_path);
+    return { error: explain(error) };
+  }
   revalidatePath("/", "layout");
   return { ok: "ส่งแล้ว" };
 }
 
 export async function setApplication(id: string, status: "accepted" | "rejected" | "withdrawn"): Promise<FormState> {
-  const { supabase } = await requireStudent();
+  const { user, supabase } = await requireStudent();
   const { error } = await supabase.rpc("set_application_status", { p_id: id, p_status: status });
+  if (!error && status === "withdrawn") {
+    const { data } = await supabase.from("applications").select("*").eq("id", id).eq("applicant_id", user.id).maybeSingle();
+    await dropResume(supabase, data?.file_path);
+  }
   revalidatePath("/", "layout");
   return error ? { error: explain(error) } : {};
 }
