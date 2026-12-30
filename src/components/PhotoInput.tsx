@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useL } from "@/components/Lang";
+
 
 /** เลือกและดูตัวอย่างรูป ส่วนการย่อรูปทำตอนส่งฟอร์มใน ActionForm */
-export function PhotoInput({ label, hint }: { label: string; hint?: string }) {
+export function PhotoInput({ label, hint, current }: { label: string; hint?: string; current?: string }) {
+  const { t } = useL();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
@@ -28,7 +31,7 @@ export function PhotoInput({ label, hint }: { label: string; hint?: string }) {
   function unreadable() {
     if (input.current) input.current.value = "";
     setPreview("");
-    setError("เปิดรูปนี้ไม่ได้ เลือกรูป JPG, PNG หรือ WebP");
+    setError(t("เปิดรูปนี้ไม่ได้ เลือกรูป JPG, PNG หรือ WebP"));
   }
 
   return (
@@ -37,7 +40,7 @@ export function PhotoInput({ label, hint }: { label: string; hint?: string }) {
       <span className="mt-1.5 grid min-h-36 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-line bg-ice/40 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-navy">
         <input ref={input} type="file" name="photo" accept="image/jpeg,image/png,image/webp" onChange={pick} className="sr-only" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {preview ? <img src={preview} onError={unreadable} alt="รูปที่เลือก" className="max-h-80 w-full object-contain" /> : <span className="p-4">ถ่ายรูปหรือเลือกรูป</span>}
+        {preview || current ? <img src={preview || current} onError={preview ? unreadable : undefined} alt={t("รูปที่เลือก")} className="max-h-80 w-full object-contain" /> : <span className="p-4">{t("ถ่ายรูปหรือเลือกรูป")}</span>}
       </span>
       {hint && <span className="mt-1 block text-base leading-normal font-normal text-soft">{hint}</span>}
       {error && <span role="alert" className="mt-1 block font-medium text-danger">{error}</span>}

@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   already_changed: "รายการนี้เปลี่ยนสถานะไปแล้ว รีเฟรชหน้าแล้วดูอีกครั้ง",
   double_booked: "ของชิ้นนี้มีคนอื่นยืมในวันที่ทับกัน หรือยังไม่ได้คืน",
   photo_required: "ต้องมีรูปสภาพของก่อน",
+  portfolio_full: "ใส่ผลงานได้ไม่เกิน 12 รูป ลบรูปเก่าก่อน",
   too_many_photos: "ใส่รูปได้ไม่เกิน 10 รูป",
   bad_return_date: "วันที่คืนต้องอยู่ระหว่างวันรับของกับวันนี้",
   bad_damage: "ค่าซ่อมต้องไม่เกินมูลค่าของที่ตกลงไว้",
@@ -46,6 +47,18 @@ export function dateRange(form: FormData, from: string, to: string) {
   if (ends_on < starts_on) return "วันสิ้นสุดต้องไม่ก่อนวันเริ่ม";
   if (ends_on < today()) return MESSAGES.date_in_past;
   return { starts_on, ends_on };
+}
+
+/** tag ที่พิมพ์เอง คั่นด้วยจุลภาค ตัดคำซ้ำออก */
+export const tags = (form: FormData, name: string) => [...new Set(field(form, name).split(",").map((s) => s.trim()).filter(Boolean))];
+
+/** tag กับคำอธิบายว่ามองหาคนแบบไหน หรือข้อความบอกว่าผิดตรงไหน */
+export function lookingFor(form: FormData) {
+  const looking_for = tags(form, "looking_for");
+  const looking_note = field(form, "looking_note");
+  if (looking_for.length > 10 || looking_for.join(",").length > 300) return "ใส่ tag ที่มองหาได้ไม่เกิน 10 อย่าง และรวมกันไม่เกิน 300 ตัวอักษร";
+  if (looking_note.length > 500) return "อธิบายคนที่มองหาได้ไม่เกิน 500 ตัวอักษร";
+  return { looking_for, looking_note };
 }
 
 export const isLink = (url: string) => url === "" || (/^https?:\/\/\S+$/i.test(url) && url.length <= 500);

@@ -16,6 +16,15 @@
   @keyframes pop {
     from { opacity: 0; transform: scale(0.8); }
   }
+  /* สองชื่อท่าเดียวกัน สลับชื่อทุกครั้งที่กดเลือก ท่าจะได้เล่นใหม่ */
+  --animate-shout-a: shout-a 0.45s ease-out;
+  --animate-shout-b: shout-b 0.45s ease-out;
+  @keyframes shout-a { 35% { transform: scale(1.05); } 65% { transform: scale(0.99); } }
+  @keyframes shout-b { 35% { transform: scale(1.05); } 65% { transform: scale(0.99); } }
+  --animate-reveal: reveal 0.22s ease-out;
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-0.4rem); }
+  }
 }
 
 @theme inline {
@@ -41,9 +50,26 @@
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.12s;
+  transition: transform 0.12s, box-shadow 0.15s;
   &:active { transform: scale(0.97); }
+  /* ชี้แล้วปุ่มเปลี่ยนเฉดเล็กน้อยตามสีตัวหนังสือ ใช้ได้กับปุ่มทุกสี */
+  @variant hover {
+    &:not(:disabled) { box-shadow: inset 0 0 0 10rem color-mix(in srgb, currentColor 12%, transparent); }
+  }
 }
+
+/* การ์ดที่กดได้ทั้งใบ: ชี้แล้วลอยขึ้นนิดเดียว กดแล้วยุบ (ขยายแทนการเลื่อน เมาส์จะได้ไม่หลุดขอบ) */
+@utility card-link {
+  transition: scale 0.2s ease-out, box-shadow 0.2s ease-out;
+  @variant hover {
+    scale: 1.015;
+    box-shadow: 0 0.6rem 1.5rem rgb(14 40 135 / 0.16);
+  }
+  &:active { scale: 0.985; }
+}
+
+/* กดเปิดฟอร์มหรือตัวกรอง เนื้อหาค่อยๆ เลื่อนลงมา */
+details[open] > :not(summary) { animation: var(--animate-reveal); }
 
 :root { color-scheme: light; }
 /* กันแถบเมนูล่างบังช่องที่กำลังโฟกัส */
@@ -53,4 +79,5 @@ body { background: #fff; color: var(--color-ink); }
 :focus-visible { outline: 3px solid var(--color-navy); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
+  a:hover, a:hover * { scale: none !important; }
 }

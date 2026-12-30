@@ -2,10 +2,10 @@ import { APPLICATION_STATUS } from "@/components/OpeningPanel";
 import { Card, H2 } from "@/components/list";
 import { Page } from "@/components/Page";
 import { requireStudent } from "@/lib/auth";
-import { baht, dayRange } from "@/lib/format";
 import { daysLate, loanNote, type LoanState } from "@/lib/loans";
+import { getL, pageTitle } from "@/lib/lang";
 
-export const metadata = { title: "รายการของฉัน · starTUp" };
+export const generateMetadata = pageTitle("รายการของฉัน");
 
 type Pending = { status: string }[];
 type Loan = LoanState & { id: string; item_name: string };
@@ -18,6 +18,8 @@ type Offer = { id: string; fee: number; request: { id: string; title: string; st
 const waiting = (rows: Pending) => rows.filter((r) => r.status === "pending").length;
 
 export default async function My() {
+  const L = await getL();
+  const { baht, dayRange, t } = L;
   const { user, supabase } = await requireStudent();
   const mine = { ascending: false };
   const [loans, projects, jobs, requests, applications, offers] = await Promise.all([
@@ -30,39 +32,39 @@ export default async function My() {
   ]);
   if (loans.error || projects.error || jobs.error || requests.error || applications.error || offers.error) throw new Error("load_my_failed");
 
-  const count = (n: number, unit: string) => (n ? `${n} ${unit}รอตอบ` : undefined);
+  const count = (n: number, text: string) => (n ? t(text, n) : undefined);
   const sections = [
     {
-      title: "การยืม",
+      title: t("การยืม"),
       cards: (loans.data as Loan[]).map((l) => (
-        <Card key={l.id} href={`/loans/${l.id}`} title={l.item_name} badge={l.borrower_id === user.id ? "คุณยืม" : "คุณให้ยืม"} lines={[<strong key="note">{loanNote(l, user.id)}</strong>, dayRange(l.starts_on, l.ends_on)]} tone={daysLate(l) || l.status === "owing" ? "bg-pink/40" : l.status === "closed" ? undefined : "bg-mint/40"} />
+        <Card key={l.id} href={`/loans/${l.id}`} title={l.item_name} badge={l.borrower_id === user.id ? t("คุณยืม") : t("คุณให้ยืม")} lines={[<strong key="note">{loanNote(l, user.id, L)}</strong>, dayRange(l.starts_on, l.ends_on)]} tone={daysLate(l) || l.status === "owing" ? "bg-pink/40" : l.status === "closed" ? undefined : "bg-mint/40"} />
       )),
     },
     {
-      title: "ประกาศของฉัน",
+      title: t("ประกาศของฉัน"),
       cards: [
-        ...(projects.data as unknown as Project[]).map((p) => <Card key={p.id} href={`/projects/${p.id}`} title={p.title} badge={count(p.openings.reduce((n, o) => n + waiting(o.applications), 0), "คน")} lines={[p.closed ? "หาทีม ปิดแล้ว" : "หาทีม"]} />),
-        ...(jobs.data as unknown as Job[]).map((j) => <Card key={j.id} href={`/jobs/${j.id}`} title={j.role} badge={count(waiting(j.applications), "คน")} lines={[j.closed ? "หาคน ปิดรับแล้ว" : `หาคน รับแล้ว ${j.accepted_count}/${j.headcount}`]} />),
-        ...(requests.data as unknown as Request[]).map((r) => <Card key={r.id} href={`/borrow/${r.id}`} title={r.title} badge={r.status === "open" ? count(waiting(r.offers), "ข้อเสนอ") : undefined} lines={[r.status === "open" ? "หาของ" : r.status === "matched" ? "หาของ เลือกข้อเสนอแล้ว" : "หาของ ปิดแล้ว"]} />),
+        ...(projects.data as unknown as Project[]).map((p) => <Card key={p.id} href={`/projects/${p.id}`} title={p.title} badge={count(p.openings.reduce((n, o) => n + waiting(o.applications), 0), "{0} คนรอตอบ")} lines={[p.closed ? t("หาทีม ปิดแล้ว") : t("หาทีม")]} />),
+        ...(jobs.data as unknown as Job[]).map((j) => <Card key={j.id} href={`/jobs/${j.id}`} title={j.role} badge={count(waiting(j.applications), "{0} คนรอตอบ")} lines={[j.closed ? t("หาคน ปิดรับแล้ว") : t("หาคน รับแล้ว {0}/{1}", j.accepted_count, j.headcount)]} />),
+        ...(requests.data as unknown as Request[]).map((r) => <Card key={r.id} href={`/borrow/${r.id}`} title={r.title} badge={r.status === "open" ? count(waiting(r.offers), "{0} ข้อเสนอรอตอบ") : undefined} lines={[r.status === "open" ? t("หาของ") : r.status === "matched" ? t("หาของ เลือกข้อเสนอแล้ว") : t("หาของ ปิดแล้ว")]} />),
       ],
     },
     {
-      title: "ที่ฉันสมัคร",
+      title: t("ที่ฉันสมัคร"),
       cards: (applications.data as unknown as Application[]).map((a) => (
-        <Card key={a.id} href={a.opening.project ? `/projects/${a.opening.project.id}` : `/jobs/${a.opening.id}`} title={a.opening.role} badge={APPLICATION_STATUS[a.status]} lines={[a.opening.project?.title]} tone={a.status === "accepted" ? "bg-mint/40" : undefined} />
+        <Card key={a.id} href={a.opening.project ? `/projects/${a.opening.project.id}` : `/jobs/${a.opening.id}`} title={a.opening.role} badge={t(APPLICATION_STATUS[a.status])} lines={[a.opening.project?.title]} tone={a.status === "accepted" ? "bg-mint/40" : undefined} />
       )),
     },
     {
-      title: "ของที่ฉันเสนอให้ยืม",
+      title: t("ของที่ฉันเสนอให้ยืม"),
       cards: (offers.data as unknown as Offer[]).map((o) => (
-        <Card key={o.id} href={`/borrow/${o.request.id}`} title={o.item.name} badge={o.request.status === "open" ? "รอคำตอบ" : "ไม่ได้รับเลือก"} lines={[`ให้ ${o.request.title}`, o.fee ? `ค่ายืม ${baht(o.fee)}` : "ให้ยืมฟรี"]} />
+        <Card key={o.id} href={`/borrow/${o.request.id}`} title={o.item.name} badge={o.request.status === "open" ? t("รอคำตอบ") : t("ไม่ได้รับเลือก")} lines={[t("ให้ {0}", o.request.title), o.fee ? t("ค่ายืม {0}", baht(o.fee)) : t("ให้ยืมฟรี")]} />
       )),
     },
   ].filter((s) => s.cards.length > 0);
 
   return (
-    <Page title="รายการของฉัน">
-      {sections.length === 0 && <p>ยังไม่มีรายการ เมื่อคุณโพสต์ สมัคร หรือเสนอของให้ยืม จะตามดูได้ที่นี่</p>}
+    <Page title={t("รายการของฉัน")}>
+      {sections.length === 0 && <p>{t("ยังไม่มีรายการ เมื่อคุณโพสต์ สมัคร หรือเสนอของให้ยืม จะตามดูได้ที่นี่")}</p>}
       <div className="flex flex-col gap-10">
         {sections.map((s) => (
           <section key={s.title}>
